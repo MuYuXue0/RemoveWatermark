@@ -1,0 +1,4 @@
+.iopaint-venv/
+.firecrawl/
+__pycache__/
+*.py[cod]

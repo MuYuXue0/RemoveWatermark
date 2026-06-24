@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>图像修复工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">R</span><span>图像修复工作台</span></div>
+        <div class="topbar-status">本地处理 · 图片不会上传</div>
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+      </header>
+      <section class="workbench" id="workspace">
+        <aside class="left-panel panel">
+          <div class="panel-heading"><span>文件</span></div>
+          <button class="import-button" id="pick-files-side" type="button">导入图片</button>
+          <div class="file-card">
+            <strong id="file-status">尚未选择文件</strong>
+            <span>点击缩略图可逐张补充遮罩</span>
+          </div>
+          <div class="file-list" id="file-list"></div>
+          <div class="side-section">
+            <h2>操作</h2>
+            <div class="history-actions"><button id="undo" type="button" disabled>撤销</button><button id="redo" type="button" disabled>重做</button></div>
+            <button class="tool-button active" id="tool-rectangle" data-tool="rectangle" type="button">矩形选区</button>
+            <button class="tool-button" id="tool-brush" data-tool="brush" type="button">画笔遮罩</button>
+            <button class="tool-button" id="tool-eraser" data-tool="eraser" type="button">橡皮擦</button>
+            <button class="tool-button" id="clear-mask" type="button">清除当前图遮罩</button>
+            <button class="tool-button" id="clear-global" type="button">清除全部共用遮罩</button>
+            <button class="tool-button" id="delete-selected" type="button" disabled>删除当前选区</button>
+            <button class="tool-button" id="download-mask" type="button" disabled>导出遮罩</button>
+          </div>
+          <div class="side-section help-copy">
+            <h2>遮罩范围</h2>
+            <label class="range-label">画笔大小 <output id="brush-output">32</output> px
+              <input id="brush-size" type="range" min="4" max="160" value="32" />
+            </label>
+            <label class="check-label"><input id="apply-all" type="checkbox" checked /> 应用到全部图片</label>
+            <p>第一处固定内容建议应用到全部，后续切换图片后可单独补充。</p>
+          </div>
+        </aside>
+
+        <section class="canvas-column">
+          <div class="canvas-toolbar">
+            <span id="mask-status">选择矩形、画笔或橡皮擦</span>
+            <div class="zoom-controls"><button id="zoom-out" type="button">−</button><button id="zoom-reset" type="button">100%</button><button id="zoom-fit" type="button">适应</button><button id="zoom-in" type="button">＋</button></div>
+          </div>
+          <div class="preview-wrap" id="viewport">
+            <button class="canvas-empty" id="drop-zone" type="button"><strong>未导入图片</strong><span>请从左侧导入图片，导入后即可框选、涂抹和缩放。</span></button>
+            <button class="image-nav previous" id="prev-image" type="button" aria-label="上一张图片" disabled>‹</button>
+            <button class="image-nav next" id="next-image" type="button" aria-label="下一张图片" disabled>›</button>
+            <div class="image-layer" id="image-layer">
+              <canvas id="preview-canvas"></canvas>
+              <canvas id="mask-canvas"></canvas>
+              <div class="selection" id="selection" hidden></div>
+              <div class="brush-cursor" id="brush-cursor" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="right-panel panel">
+          <div class="panel-heading"><span>修复设置</span></div>
+          <label>处理模式
+            <select id="engine">
+              <option value="iopaint">高质量 AI 修复</option>
+              <option value="browser">快速本地修复</option>
+            </select>
+          </label>
+          <p class="engine-tip" id="engine-tip">使用本机 IOPaint 和 LaMa 模型，适合复杂背景。</p>
+          <label id="algorithm-row">快速修复算法
+            <select id="algorithm">
+              <option value="telea">自然纹理</option>
+              <option value="ns">平滑结构</option>
+            </select>
+          </label>
+          <label>边缘扩展 <output id="radius-output">5</output> px
+            <input id="radius" type="range" min="1" max="20" value="5" />
+          </label>
+          <label>快速模式导出
+            <select id="format">
+              <option value="image/png">PNG 无损</option>
+              <option value="image/jpeg">JPEG 高质量</option>
+            </select>
+          </label>
+          <label id="quality-row">JPEG 品质 <output id="quality-output">96</output>%
+            <input id="quality" type="range" min="80" max="100" value="96" />
+          </label>
+          <div class="notice">AI 模式会按第一张图的相对选区处理整批图片。</div>
+          <button class="primary process-button" id="process" type="button" disabled>开始批量修复</button>
+          <section class="result-box" id="results" hidden>
+            <div class="result-label">处理进度</div>
+            <div class="progress"><div id="progress-bar"></div></div>
+            <p id="progress-text">准备就绪</p>
+            <button class="primary" id="download" type="button" hidden>下载处理后图片</button>
+          </section>
+        </aside>
+      </section>
+    </main>
+    <script src="https://docs.opencv.org/4.x/opencv.js" async></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
